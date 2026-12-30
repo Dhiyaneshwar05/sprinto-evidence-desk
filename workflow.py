@@ -8,10 +8,10 @@ import sqlite3
 import uuid
 
 USERS = {
-    "alex": {"id": "alex", "name": "Alex Chen", "title": "Operations specialist"},
-    "dana": {"id": "dana", "name": "Dana Brooks", "title": "Operations lead"},
-    "priya": {"id": "priya", "name": "Priya Shah", "title": "Vendor operations"},
-    "sam": {"id": "sam", "name": "Sam Rivera", "title": "Risk reviewer"},
+    "alex": {"id": "alex", "name": "Duncan", "title": "Operations specialist"},
+    "dana": {"id": "dana", "name": "Leto", "title": "Operations lead"},
+    "priya": {"id": "priya", "name": "Chani", "title": "Vendor operations"},
+    "sam": {"id": "sam", "name": "Paul", "title": "Risk reviewer"},
 }
 ROUTING = {"none", "flagged", "high_impact", "always"}
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024

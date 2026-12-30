@@ -4,18 +4,28 @@ const view = document.querySelector('#view');
 const persona = document.querySelector('#persona');
 const dialog = document.querySelector('#dialog');
 const locationLabel = document.querySelector('#location');
+const guideReturn = document.querySelector('#guide-return');
 const toast = document.querySelector('#toast');
 
 const state = {
   workspace: null,
-  screen: 'work',
+  screen: 'guide',
   workTab: 'reviews',
   selectedId: null,
+  guideSource: null,
+  designChoices: {question: 'question-problem', branch: 'branch-review'},
   busy: false,
   toastTimer: null,
 };
 
-const screenNames = {work: 'My work', checks: 'Checks', followups: 'Follow-ups'};
+const screenNames = {guide: 'Start here', work: 'My work', checks: 'Checks', followups: 'Follow-ups'};
+const guideTargets = {
+  'chani-willow': {userId: 'priya', requestId: 'willow-renewal'},
+  'paul-willow': {userId: 'sam', requestId: 'willow-renewal', waiting: 'Willow Labs will appear here once Chani flags it.'},
+  'duncan-willow': {userId: 'alex', requestId: 'willow-renewal', workTab: 'submissions'},
+  'duncan-roster': {userId: 'alex', requestId: 'platform-roster'},
+  'leto-checks': {userId: 'dana', screen: 'checks'},
+};
 const statusLabels = {
   awaiting_submission: ['Awaiting evidence', 'neutral'],
   primary_review: ['Primary review', 'blue'],
@@ -142,6 +152,7 @@ function renderPersona() {
 function render() {
   if (!state.workspace) return;
   locationLabel.textContent = screenNames[state.screen];
+  guideReturn.hidden = !state.guideSource;
   for (const navigationButton of document.querySelectorAll('[data-view]')) {
     const selected = navigationButton.dataset.view === state.screen;
     if (selected) navigationButton.setAttribute('aria-current', 'page');
@@ -150,14 +161,61 @@ function render() {
   renderPersona();
   if (state.screen === 'work') view.replaceChildren(...myWork());
   else if (state.screen === 'checks') view.replaceChildren(...checksView());
-  else view.replaceChildren(...followups());
+  else if (state.screen === 'followups') view.replaceChildren(...followups());
+  else {
+    const page = document.querySelector('#guide-page').content.cloneNode(true);
+    view.replaceChildren(page);
+    showDesignChoice('question');
+    showDesignChoice('branch');
+  }
+}
+
+function showDesignChoice(group) {
+  for (const control of view.querySelectorAll(`[data-design-choice="${group}"]`)) {
+    const target = control.getAttribute('aria-controls');
+    const active = target === state.designChoices[group];
+    control.setAttribute('aria-pressed', String(active));
+    document.getElementById(target).hidden = !active;
+  }
 }
 
 function selectScreen(screen) {
-  if (state.busy) return;
-  if (screen !== state.screen) state.selectedId = null;
+  if (state.busy || screen === state.screen) return;
+  state.selectedId = null;
+  if (screen === 'guide') state.guideSource = null;
   state.screen = screen;
   render();
+  window.scrollTo(0, 0);
+}
+
+async function openGuideTarget(control) {
+  if (state.busy) return;
+  const {userId, requestId, screen = 'work', workTab = 'reviews', waiting} = guideTargets[control.dataset.demoTarget];
+  const source = control.id;
+  const openTarget = () => {
+    state.guideSource = source;
+    state.screen = screen;
+    state.workTab = workTab;
+    state.selectedId = requestId || null;
+  };
+  if (state.workspace.actor.id === userId) {
+    openTarget();
+    render();
+  } else {
+    await mutate('/api/session', 'POST', {userId}, {
+      beforeRender: openTarget,
+      success: () => `Viewing work as ${state.workspace.actor.name}.`,
+    });
+  }
+  if (state.guideSource !== source) return;
+  const request = requestId && view.querySelector(`[data-request-id="${requestId}"]`);
+  if (requestId && !request) {
+    notify(waiting || 'This sample request is currently unavailable.');
+  }
+  const detail = request && view.querySelector('#request-detail');
+  (detail || document.querySelector('#main')).focus({preventScroll: true});
+  if (detail && matchMedia('(max-width: 740px)').matches) detail.scrollIntoView({block: 'start'});
+  else window.scrollTo(0, 0);
 }
 
 function openRequest(requestId, scrollOnMobile = false) {
@@ -690,16 +748,6 @@ function issueForm(check) {
     }));
 }
 
-function demoGuide() {
-  showDialog('Demo guide', 'Use the identity switcher to follow work as it moves between people.',
-    el('div', {},
-      el('ol', {},
-        el('li', {}, el('strong', {}, 'Mixed role. '), 'Start as Alex. Open My reviews to decide someone else’s evidence or My submissions to upload evidence you owe.'),
-        el('li', {}, el('strong', {}, 'Exception review. '), 'Switch to Priya and flag evidence that misses a requirement. Switch to Sam to review the risk or request a correction.'),
-        el('li', {}, el('strong', {}, 'Configure a check. '), 'Switch to Dana. Open Checks to edit the review route or issue another request.')),
-      el('div', {class: 'dialog-actions'}, button('Done', () => dialog.close(), 'button-primary'))));
-}
-
 async function start() {
   try {
     await refresh();
@@ -713,11 +761,28 @@ async function start() {
 for (const navigationButton of document.querySelectorAll('[data-view]')) {
   navigationButton.addEventListener('click', () => selectScreen(navigationButton.dataset.view));
 }
+view.addEventListener('click', event => {
+  const target = event.target.closest('[data-demo-target]');
+  if (target) openGuideTarget(target);
+  const choice = event.target.closest('[data-design-choice]');
+  if (choice) {
+    const group = choice.dataset.designChoice;
+    state.designChoices[group] = choice.getAttribute('aria-controls');
+    showDesignChoice(group);
+  }
+});
+guideReturn.addEventListener('click', () => {
+  if (state.busy || !state.guideSource) return;
+  const source = state.guideSource;
+  selectScreen('guide');
+  const control = document.getElementById(source);
+  control?.focus({preventScroll: true});
+  control?.scrollIntoView({block: 'center'});
+});
 document.querySelector('.brand').addEventListener('click', event => {
   event.preventDefault();
-  selectScreen('work');
+  selectScreen('guide');
 });
-document.querySelector('#guide-button').addEventListener('click', demoGuide);
 persona.addEventListener('change', () => {
   mutate('/api/session', 'POST', {userId: persona.value}, {
     beforeRender: () => {
