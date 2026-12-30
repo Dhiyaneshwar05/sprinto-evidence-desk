@@ -1,0 +1,9 @@
+WILLOW LABS / VENDOR SERVICE RENEWAL
+Record: WL-DEC-2026-18
+Coverage: 01 Dec 2026 to 31 Dec 2026
+Service: Lab scheduling and inventory support
+Renewal owner: Willow Labs vendor operations
+Status: Renewal confirmed
+Confirmation: WL-71208
+
+Synthetic evidence for the Evidence Desk demo.

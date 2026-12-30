@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#19352c">
+  <title>Evidence Desk</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to workspace</a>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="Evidence Desk, My work">
+        <span class="brand-mark" aria-hidden="true"><span></span></span>
+        <span>Evidence Desk</span>
+      </a>
+      <nav class="main-nav" aria-label="Workspace">
+        <button type="button" data-view="work" aria-current="page">
+          <span class="icon icon-inbox" aria-hidden="true"></span>
+          My work
+        </button>
+        <button type="button" data-view="checks">
+          <span class="icon icon-checks" aria-hidden="true"></span>
+          Checks
+        </button>
+        <button type="button" data-view="followups">
+          <span class="icon icon-flag" aria-hidden="true"></span>
+          Follow-ups
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        <label for="persona">Demo identity</label>
+        <div class="persona-field">
+          <span id="persona-avatar" class="avatar" aria-hidden="true">–</span>
+          <select id="persona" aria-describedby="persona-help" disabled>
+            <option>Loading…</option>
+          </select>
+        </div>
+        <p id="persona-help">Switch people to see their assigned work.</p>
+      </div>
+    </aside>
+    <main id="main" tabindex="-1">
+      <header class="topbar">
+        <span class="breadcrumb">Workspace <span aria-hidden="true">/</span> <strong id="location">My work</strong></span>
+        <button type="button" class="button button-light guide-button" id="guide-button">
+          <span aria-hidden="true">?</span> Demo guide
+        </button>
+      </header>
+      <div id="view" class="view">
+        <p class="loading">Loading Evidence Desk…</p>
+      </div>
+    </main>
+  </div>
+  <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <noscript><p class="toast is-visible">Enable JavaScript to use Evidence Desk.</p></noscript>
+</body>
+</html>

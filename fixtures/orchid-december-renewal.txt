@@ -1,0 +1,9 @@
+ORCHID HEALTH / VENDOR SERVICE RENEWAL
+Record: OH-DEC-2026-24
+Coverage: 01 Dec 2026 to 31 Dec 2026
+Service: Appointment reminders
+Renewal owner: Orchid Health operations
+Status: Renewal confirmed
+Confirmation: OH-91106
+
+Synthetic evidence for the Evidence Desk demo.
