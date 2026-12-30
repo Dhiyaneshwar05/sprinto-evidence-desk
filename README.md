@@ -18,6 +18,10 @@ For a fresh seeded walkthrough on macOS or Linux, use a temporary data directory
 python3 server.py --port 8010 --data-dir "$(mktemp -d)"
 ```
 
+### Hosted review demo
+
+Deploy the Dockerfile as a single web service behind the host's HTTPS endpoint. Set `EVIDENCE_DEMO_PASSWORD` as a service secret. Reviewers sign in as `reviewer` with that passcode and then use the demo persona switcher. Mount a persistent volume at `/data` to preserve the shared synthetic demo across restarts. Use `/healthz` as the health check. The container uses the platform's `PORT` and seeds its own data on first launch.
+
 ## A walkthrough in three parts
 
 ### 1. Review from one account

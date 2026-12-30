@@ -1,10 +1,13 @@
 """Run the local Evidence Desk demo with Python's standard library."""
 import argparse
+import base64
 from functools import partial
+from hmac import compare_digest
 from http.cookies import SimpleCookie, CookieError
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import mimetypes
+import os
 from pathlib import Path
 import re
 from urllib.parse import quote, unquote, urlsplit
@@ -28,8 +31,10 @@ ARTIFACT_ROUTE = re.compile(rf"/api/requests/{IDENTIFIER}/evidence/{IDENTIFIER}"
 
 
 class Handler(BaseHTTPRequestHandler):
-    def __init__(self, *args, desk, **kwargs):
+    def __init__(self, *args, desk, reviewer_credentials, secure_session, **kwargs):
         self.desk = desk
+        self.reviewer_credentials = reviewer_credentials
+        self.secure_session = secure_session
         super().__init__(*args, **kwargs)
 
     def do_GET(self):
@@ -44,6 +49,17 @@ class Handler(BaseHTTPRequestHandler):
     def dispatch(self, method):
         try:
             route = urlsplit(self.path)
+            if method == "GET" and route.path == "/healthz":
+                self.json_response({"status": "ok"})
+                return
+            if self.reviewer_credentials and not self.authorized():
+                self.respond(
+                    b"Use the Evidence Desk reviewer credentials.",
+                    "text/plain; charset=utf-8",
+                    401,
+                    {"WWW-Authenticate": 'Basic realm="Evidence Desk", charset="UTF-8"'},
+                )
+                return
             if method == "GET":
                 self.get(route.path, route.query)
             else:
@@ -52,6 +68,12 @@ class Handler(BaseHTTPRequestHandler):
             self.json_response({"error": str(error)}, error.status)
         except (BrokenPipeError, ConnectionResetError):
             return
+
+    def authorized(self):
+        scheme, _, credentials = self.headers.get("Authorization", "").partition(" ")
+        return scheme.lower() == "basic" and compare_digest(
+            credentials.encode("utf-8"), self.reviewer_credentials
+        )
 
     @property
     def actor(self):
@@ -99,6 +121,8 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(user_id, str) or user_id not in USERS:
                 raise WorkflowError("Choose an available demo persona.")
             cookie = f"{ACTOR_COOKIE}={user_id}; Path=/; HttpOnly; SameSite=Strict"
+            if self.secure_session:
+                cookie += "; Secure"
             self.json_response({"actor": USERS[user_id]}, headers={"Set-Cookie": cookie})
             return
         if method == "POST" and path == "/api/checks":
@@ -156,20 +180,26 @@ class Handler(BaseHTTPRequestHandler):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--port", type=int, default=8000, help="loopback HTTP port (default: 8000)")
+    parser.add_argument("--host", default="127.0.0.1", help="listen address (default: 127.0.0.1)")
+    parser.add_argument("--port", type=int, default=8000, help="HTTP port (default: 8000)")
     parser.add_argument("--data-dir", type=Path, default=ROOT / ".data", help="local demo data directory")
     args = parser.parse_args()
+    password = os.environ.get("EVIDENCE_DEMO_PASSWORD")
+    hosted = args.host not in {"127.0.0.1", "localhost"}
+    if hosted and not password:
+        parser.error("Set EVIDENCE_DEMO_PASSWORD before listening outside loopback.")
     args.data_dir.mkdir(parents=True, exist_ok=True)
 
     desk = EvidenceDesk(args.data_dir / "evidence-desk.sqlite3")
     desk.initialize(seed_workspace)
-    handler = partial(Handler, desk=desk)
+    credentials = base64.b64encode(f"reviewer:{password}".encode("utf-8")) if password else None
+    handler = partial(Handler, desk=desk, reviewer_credentials=credentials, secure_session=hosted)
     try:
-        server = ThreadingHTTPServer(("127.0.0.1", args.port), handler)
+        server = ThreadingHTTPServer((args.host, args.port), handler)
     except OSError as error:
         parser.exit(1, f"Could not start Evidence Desk on port {args.port}: {error}\n")
     with server:
-        print(f"Evidence Desk is ready at http://127.0.0.1:{server.server_port}", flush=True)
+        print(f"Evidence Desk is ready at http://{args.host}:{server.server_port}", flush=True)
         try:
             server.serve_forever()
         except KeyboardInterrupt:
