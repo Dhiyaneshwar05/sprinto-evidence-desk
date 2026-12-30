@@ -7,7 +7,7 @@ An internal operations prototype for Sprinto’s Forward Deployed Engineer take-
 - [Working prototype on Railway](https://evidence-desk-production-a4277af6.up.railway.app/). Password-protected. Sign in as `reviewer` with the passcode provided separately.
 - [Source repository on GitHub](https://github.com/Dhiyaneshwar05/sprinto-evidence-desk). Private repository.
 
-The app opens on **Start here**. It introduces Northfield’s renewal process, the three design choices, and the Willow Labs walkthrough.
+> **Open Start here first.** Meet Northfield’s demo team, see what went wrong with Willow Labs’ renewal, then pick a branch of the decision tree to try the workflow yourself. The page covers the main product decisions and the full review walkthrough.
 
 ## Run locally
 
