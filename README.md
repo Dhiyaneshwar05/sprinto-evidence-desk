@@ -12,7 +12,7 @@ python3 server.py
 
 Open [Evidence Desk](http://127.0.0.1:8000). The first run seeds synthetic data in `.data`. The app runs locally with Python’s standard library and a modern browser. Use `Ctrl+C` to stop it.
 
-The app opens on **Start here**, with Dune’s renewal process, the interactive decision tree, and the Willow Labs walkthrough on one page. The decision tree also links to the routine review and conditional approval scenarios.
+The app opens on **Start here**, with Northfield’s renewal process, the interactive decision tree, and the Willow Labs walkthrough on one page. The decision tree also links to the routine review and conditional approval scenarios.
 
 For a fresh seeded walkthrough on macOS or Linux, use a temporary data directory and open [port 8010](http://127.0.0.1:8010).
 
@@ -28,23 +28,23 @@ Deploy the Dockerfile as a single web service behind the host's HTTPS endpoint. 
 
 ### 1. Review from one account
 
-Start as **Duncan**. Open **My reviews** and select **Data Platform · Monthly roster**. The evidence, check instructions, and review actions are in the same view. Open the roster, then approve it. The request closes and Duncan’s review to-do count drops.
+Start as **Alex**. Open **My reviews** and select **Data Platform · Monthly roster**. The evidence, check instructions, and review actions are in the same view. Open the roster, then approve it. The request closes and Alex’s review to-do count drops.
 
-Still as Duncan, open **My submissions** and select **Orchid Health · December renewal**. Duncan can supply evidence for this request by choosing **Use the bundled December evidence** or selecting [the Orchid renewal fixture](fixtures/orchid-december-renewal.txt) in the file picker. **Northstar Systems · December renewal** shows a separate overdue obligation. Both queues belong to the same account. The active request determines which actions the server allows.
+Still as Alex, open **My submissions** and select **Orchid Health · December renewal**. Alex can supply evidence for this request by choosing **Use the bundled December evidence** or selecting [the Orchid renewal fixture](fixtures/orchid-december-renewal.txt) in the file picker. **Northstar Systems · December renewal** shows a separate overdue obligation. Both queues belong to the same account. The active request determines which actions the server allows.
 
 ### 2. Follow a flagged submission to closure
 
-1. Switch to **Chani**. Choose **Willow Labs · December renewal** in **My reviews**. **Coverage period check** shows December expected, November found, and the line from the uploaded file that explains the mismatch. Flag it with a reason such as “The document covers November and the request asks for December.”
-2. Switch to **Paul**. Open the Willow Labs review. Its history shows why Chani routed it. Request changes, include what Duncan should send, and choose a correction due date in the future.
-3. Switch to **Duncan**. Open Willow Labs in **My submissions** and upload corrected evidence. Choose **Use the bundled December evidence** or select [the Willow Labs December correction](fixtures/willow-december-renewal.txt) in the file picker. The original submission remains in the record.
-4. Switch back to **Chani**. The same check now shows **Covers required period** based on version 2. Approve the corrected evidence. The existing exception still needs sign-off, so the request routes to Paul again.
-5. Switch to **Paul** and approve. The open risk clears. The request history shows two evidence versions, the handoff, the correction, and the approvals for the corrected version. **Harbor Medical · December renewal** is available as a separate seeded exception.
+1. Switch to **Priya**. Choose **Willow Labs · December renewal** in **My reviews**. **Coverage period check** shows December expected, November found, and the line from the uploaded file that explains the mismatch. Flag it with a reason such as “The document covers November and the request asks for December.”
+2. Switch to **Sam**. Open the Willow Labs review. Its history shows why Priya routed it. Request changes, include what Alex should send, and choose a correction due date in the future.
+3. Switch to **Alex**. Open Willow Labs in **My submissions** and upload corrected evidence. Choose **Use the bundled December evidence** or select [the Willow Labs December correction](fixtures/willow-december-renewal.txt) in the file picker. The original submission remains in the record.
+4. Switch back to **Priya**. The same check now shows **Covers required period** based on version 2. Approve the corrected evidence. The existing exception still needs sign-off, so the request routes to Sam again.
+5. Switch to **Sam** and approve. The open risk clears. The request history shows two evidence versions, the handoff, the correction, and the approvals for the corrected version. **Harbor Medical · December renewal** is available as a separate seeded exception.
 
-The comparison saves Chani from finding the coverage line and comparing dates by hand. It reads one labeled line from Willow Labs’ current text evidence in the browser. Ambiguous text or other file formats show **Manual review needed**. Chani can expand the document to check the rest of it and choose the review action.
+The comparison saves Priya from finding the coverage line and comparing dates by hand. It reads one labeled line from Willow Labs’ current text evidence in the browser. Ambiguous text or other file formats show **Manual review needed**. Priya can expand the document to check the rest of it and choose the review action.
 
 ### 3. Change the routing as a check owner
 
-Switch to **Leto** and open **Checks**. Use an existing check or create a new one. Choose its submitter, primary reviewer, and the condition for a second approver. A high-impact condition lets you issue a standard request and a high-impact request from the same check and compare how they route. Issue each request with its own subject and due date. Switch to the submitter to attach evidence, then to the assigned reviewers to see each queue.
+Switch to **Dana** and open **Checks**. Use an existing check or create a new one. Choose its submitter, primary reviewer, and the condition for a second approver. A high-impact condition lets you issue a standard request and a high-impact request from the same check and compare how they route. Issue each request with its own subject and due date. Switch to the submitter to attach evidence, then to the assigned reviewers to see each queue.
 
 Editing a check affects new requests. Existing requests keep the instructions, routing, and assignments from when they were issued.
 
@@ -88,7 +88,7 @@ python3 -m unittest discover -s tests -v
 
 Use the walkthrough to check the browser experience. The API checks use temporary data and cover the state transitions and authorization that sit behind those screens.
 
-The browser walkthrough verified a routine approval, check creation and issuance, and the Willow Labs exception through final sign-off. The coverage comparison changed from a November mismatch to December coverage when Duncan uploaded version 2. The API suite also verifies impact-based routing, original and corrected attachment bytes, access rules, preserved request configuration, and duplicate or stale decisions.
+The browser walkthrough verified a routine approval, check creation and issuance, and the Willow Labs exception through final sign-off. The coverage comparison changed from a November mismatch to December coverage when Alex uploaded version 2. The API suite also verifies impact-based routing, original and corrected attachment bytes, access rules, preserved request configuration, and duplicate or stale decisions.
 
 If Node.js is installed, run `node --test tests/period_check.test.mjs` to verify the Willow Labs date comparison.
 

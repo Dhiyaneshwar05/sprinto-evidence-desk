@@ -22,7 +22,7 @@
           <span class="icon icon-inbox" aria-hidden="true"></span>
           My work
         </button>
-        <button type="button" data-view="checks">
+        <button type="button" data-view="checks" hidden>
           <span class="icon icon-checks" aria-hidden="true"></span>
           Checks
         </button>
@@ -42,18 +42,26 @@
           <label for="persona">Demo identity</label>
           <div class="persona-field">
             <span id="persona-avatar" class="avatar" aria-hidden="true">–</span>
-            <select id="persona" aria-describedby="persona-help" disabled>
+            <div class="persona-current" aria-hidden="true">
+              <strong id="persona-name">Loading…</strong>
+              <span id="persona-role"></span>
+            </div>
+            <select id="persona" disabled>
               <option>Loading…</option>
             </select>
           </div>
-          <p id="persona-help">Switch people to see their assigned work.</p>
         </div>
       </div>
     </aside>
     <main id="main" tabindex="-1">
       <header class="topbar">
         <span class="breadcrumb">Workspace <span aria-hidden="true">/</span> <strong id="location">Start here</strong></span>
-        <button type="button" id="guide-return" class="guide-link" hidden>Back to guide</button>
+        <div class="topbar-actions">
+          <button type="button" id="guide-return" class="guide-link" hidden>Back to guide</button>
+          <button type="button" class="button button-light guide-button" id="guide-button">
+            <span aria-hidden="true">?</span> Demo guide
+          </button>
+        </div>
       </header>
       <div id="view" class="view">
         <p class="loading">Loading Evidence Desk…</p>
@@ -64,10 +72,10 @@
     <article class="design-page">
       <header class="view-heading design-heading">
         <div>
-          <h1>Vendor renewals at Dune</h1>
-          <p>Dune is a lab services company that runs a network of testing labs. Its vendors provide scheduling software, equipment, and sample pickups.</p>
-          <p>Leto sets the renewal checks, Duncan coordinates evidence collection, and Chani and Paul review the files.</p>
-          <p>The team tracks <strong>100 renewals a month</strong> in a <a href="https://docs.google.com/spreadsheets/d/16vcAkn1jUQ3lAaAgsMhBagb_XUkviP37bsla_aBm3k0/edit#gid=0" target="_blank" rel="noopener">shared spreadsheet</a>.</p>
+          <h1>Vendor renewals at Northfield</h1>
+          <p>Northfield Lab Services runs a network of testing labs. Its vendors provide scheduling software, equipment, and sample pickups.</p>
+          <p>Dana sets the renewal checks, Alex coordinates evidence collection, and Priya and Sam review the files.</p>
+          <p>The team tracks <strong>100 renewals a month</strong> in a <a href="/renewal-tracker.html" target="_blank" rel="noopener">shared spreadsheet</a>.</p>
         </div>
         <a class="button" href="#walkthrough-title">Jump to Willow Labs</a>
       </header>
@@ -75,10 +83,10 @@
       <section class="design-section" aria-labelledby="people-title">
         <h2 id="people-title">Meet the demo team</h2>
         <dl class="persona-grid">
-          <div><dt><span class="role-avatar role-avatar-leto" aria-hidden="true"><span></span></span>Leto</dt><dd><strong>Check owner.</strong> Defines reusable checks and their approval rules.</dd></div>
-          <div><dt><span class="role-avatar role-avatar-duncan" aria-hidden="true"><span></span></span>Duncan</dt><dd><strong>Renewal coordinator.</strong> Collects vendor files. Also reviews access rosters.</dd></div>
-          <div><dt><span class="role-avatar role-avatar-chani" aria-hidden="true"><span></span></span>Chani</dt><dd><strong>First reviewer.</strong> Checks the file and flags issues.</dd></div>
-          <div><dt><span class="role-avatar role-avatar-paul" aria-hidden="true"><span></span></span>Paul</dt><dd><strong>Second reviewer.</strong> Signs off on exceptions or sends files back.</dd></div>
+          <div><dt><span class="role-avatar role-avatar-dana" aria-hidden="true"><span></span></span>Dana</dt><dd><strong>Check owner.</strong> Defines reusable checks and their approval rules.</dd></div>
+          <div><dt><span class="role-avatar role-avatar-alex" aria-hidden="true"><span></span></span>Alex</dt><dd><strong>Renewal coordinator.</strong> Collects vendor files. Also reviews access rosters.</dd></div>
+          <div><dt><span class="role-avatar role-avatar-priya" aria-hidden="true"><span></span></span>Priya</dt><dd><strong>First reviewer.</strong> Checks the file and flags issues.</dd></div>
+          <div><dt><span class="role-avatar role-avatar-sam" aria-hidden="true"><span></span></span>Sam</dt><dd><strong>Second reviewer.</strong> Signs off on exceptions or sends files back.</dd></div>
         </dl>
       </section>
 
@@ -105,33 +113,33 @@
             <section id="question-current" class="design-answer" hidden>
               <h3>How the team uses the spreadsheet today</h3>
               <ul class="guide-bullets">
-                <li>Duncan logs each vendor, due date, and status.</li>
+                <li>Alex logs each vendor, due date, and status.</li>
                 <li>He emails vendors for files and marks the row “Received” when a file arrives.</li>
-                <li>Chani checks the attachment, updates the row, and emails for a correction if needed.</li>
+                <li>Priya checks the attachment, updates the row, and emails for a correction if needed.</li>
                 <li>Willow Labs was marked received for a November file. The check requires December.</li>
               </ul>
-              <a href="https://docs.google.com/spreadsheets/d/16vcAkn1jUQ3lAaAgsMhBagb_XUkviP37bsla_aBm3k0/edit#gid=0" target="_blank" rel="noopener">Open Dune’s renewal tracker</a>
+              <a href="/renewal-tracker.html" target="_blank" rel="noopener">Open Northfield’s renewal tracker</a>
             </section>
             <section id="question-people" class="design-answer" hidden>
               <h3>Four people touch a renewal</h3>
               <ul class="guide-bullets">
-                <li>Leto sets the rule. Duncan uploads the evidence.</li>
-                <li>Chani reviews first. Paul handles exceptions.</li>
+                <li>Dana sets the rule. Alex uploads the evidence.</li>
+                <li>Priya reviews first. Sam handles exceptions.</li>
               </ul>
               <a href="#people-title">Meet the four people in the demo</a>
             </section>
             <section id="question-success" class="design-answer" hidden>
               <h3>Three things the demo needs to prove</h3>
               <ul class="guide-bullets">
-                <li>Chani can see the check, evidence, and status in one place.</li>
-                <li>Leto can reuse one check with different approval paths.</li>
-                <li>Duncan can submit and review from one account.</li>
+                <li>Priya can see the check, evidence, and status in one place.</li>
+                <li>Dana can reuse one check with different approval paths.</li>
+                <li>Alex can submit and review from one account.</li>
               </ul>
             </section>
             <section id="question-audience" class="design-answer" hidden>
               <h3>One internal operations team</h3>
               <ul class="guide-bullets">
-                <li>Vendors email their files to Duncan.</li>
+                <li>Vendors email their files to Alex.</li>
                 <li>Each assignment controls who can view or act on the evidence.</li>
               </ul>
             </section>
@@ -151,44 +159,44 @@
         <div class="design-tree">
           <p class="design-root">Collect evidence and get it signed off</p>
           <div class="design-branches" role="group" aria-label="Choose a problem to follow">
-            <button type="button" data-design-choice="branch" aria-controls="branch-review" aria-pressed="true"><strong>Reviews take too long</strong><span>Chani · Reviewer</span></button>
-            <button type="button" data-design-choice="branch" aria-controls="branch-routing" aria-pressed="false"><strong>Reusable checks with approval rules</strong><span>Leto · Check owner</span></button>
-            <button type="button" data-design-choice="branch" aria-controls="branch-roles" aria-pressed="false"><strong>One person has two roles</strong><span>Duncan · Submitter and reviewer</span></button>
+            <button type="button" data-design-choice="branch" aria-controls="branch-review" aria-pressed="true"><strong>Reviews take too long</strong><span>Priya · Reviewer</span></button>
+            <button type="button" data-design-choice="branch" aria-controls="branch-routing" aria-pressed="false"><strong>Reusable checks with approval rules</strong><span>Dana · Check owner</span></button>
+            <button type="button" data-design-choice="branch" aria-controls="branch-roles" aria-pressed="false"><strong>One person has two roles</strong><span>Alex · Submitter and reviewer</span></button>
           </div>
         </div>
         <section id="branch-review" class="panel design-result" aria-label="Reviews take too long">
           <blockquote>“It takes me a lot of time to complete my review.”</blockquote>
-          <div><h3>What I built</h3><ul class="guide-bullets"><li>One queue for renewals ready for Chani.</li><li>Each vendor’s check, required evidence, upload, and status in one view.</li></ul></div>
-          <div><h3>Why this</h3><ul class="guide-bullets"><li>Chani can see what’s needed, what came in, and what to do next without piecing it together from email and Excel.</li></ul></div>
+          <div><h3>What I built</h3><ul class="guide-bullets"><li>One queue for renewals ready for Priya.</li><li>Each vendor’s check, required evidence, upload, and status in one view.</li></ul></div>
+          <div><h3>Why this</h3><ul class="guide-bullets"><li>Priya can see what’s needed, what came in, and what to do next without piecing it together from email and Excel.</li></ul></div>
           <div><h3>How to check</h3><ul class="guide-bullets"><li>Open Willow Labs. Compare the required dates, dates found, and source line.</li><li>Follow the status from correction to sign-off.</li></ul></div>
-          <div class="guide-links"><button type="button" id="design-chani-review" class="guide-link" data-demo-target="chani-willow">Open Chani’s review</button></div>
+          <div class="guide-links"><button type="button" id="design-priya-review" class="guide-link" data-demo-target="priya-willow">Open Priya’s review</button></div>
         </section>
         <section id="branch-routing" class="panel design-result" aria-label="Reusable checks with approval rules" hidden>
           <blockquote>“I want to make my reviews multi-step, with different approvers depending on context.”</blockquote>
-          <div><h3>What I built</h3><ul class="guide-bullets"><li>Leto defines the evidence, submitter, and reviewers once.</li><li>Each vendor request uses the check’s approval rule.</li></ul></div>
-          <div><h3>Why this</h3><ul class="guide-bullets"><li>The team uses the same requirements for every renewal.</li><li>Paul joins only when Leto’s rule calls for a second review.</li></ul></div>
+          <div><h3>What I built</h3><ul class="guide-bullets"><li>Dana defines the evidence, submitter, and reviewers once.</li><li>Each vendor request uses the check’s approval rule.</li></ul></div>
+          <div><h3>Why this</h3><ul class="guide-bullets"><li>The team uses the same requirements for every renewal.</li><li>Sam joins only when Dana’s rule calls for a second review.</li></ul></div>
           <div>
             <h3>How to check</h3>
             <ul class="guide-bullets">
               <li>Set <strong>Vendor renewal evidence</strong> to <strong>If high impact or flagged</strong>.</li>
               <li>Issue a standard and a high-impact request from that check.</li>
-              <li>Upload the <a href="/samples/willow-december-renewal.txt" download>sample file</a> to both as Duncan. Approve both as Chani.</li>
+              <li>Upload the <a href="/samples/willow-december-renewal.txt" download>sample file</a> to both as Alex. Approve both as Priya.</li>
             </ul>
           </div>
           <dl class="design-routes" aria-label="Expected approval paths">
-            <div><dt>Standard</dt><dd>Chani <span aria-hidden="true">→</span> <strong>Closed</strong></dd></div>
-            <div><dt>High impact</dt><dd>Chani <span aria-hidden="true">→</span> Paul <span aria-hidden="true">→</span> <strong>Closed</strong></dd></div>
+            <div><dt>Standard</dt><dd>Priya <span aria-hidden="true">→</span> <strong>Closed</strong></dd></div>
+            <div><dt>High impact</dt><dd>Priya <span aria-hidden="true">→</span> Sam <span aria-hidden="true">→</span> <strong>Closed</strong></dd></div>
           </dl>
-          <div class="guide-links"><button type="button" id="design-leto-checks" class="guide-link" data-demo-target="leto-checks">Open Leto’s checks</button></div>
+          <div class="guide-links"><button type="button" id="design-dana-checks" class="guide-link" data-demo-target="dana-checks">Open Dana’s checks</button></div>
         </section>
         <section id="branch-roles" class="panel design-result" aria-label="One person has two roles" hidden>
           <blockquote>“I am a submitter for some checks and a reviewer for other checks.”</blockquote>
           <div><h3>What I built</h3><ul class="guide-bullets"><li><strong>My work</strong> shows submissions and reviews.</li></ul></div>
-          <div><h3>Why this</h3><ul class="guide-bullets"><li>Duncan’s actions depend on the assignment.</li></ul></div>
-          <div><h3>How to check</h3><ul class="guide-bullets"><li>Find Willow Labs in Duncan’s submissions.</li><li>Approve the Data Platform roster in his reviews.</li></ul></div>
+          <div><h3>Why this</h3><ul class="guide-bullets"><li>Alex’s actions depend on the assignment.</li></ul></div>
+          <div><h3>How to check</h3><ul class="guide-bullets"><li>Find Willow Labs in Alex’s submissions.</li><li>Approve the Data Platform roster in his reviews.</li></ul></div>
           <div class="guide-links">
-            <button type="button" id="design-duncan-willow" class="guide-link" data-demo-target="duncan-willow">Open Duncan’s submission</button>
-            <button type="button" id="design-duncan-roster" class="guide-link" data-demo-target="duncan-roster">Open Duncan’s review</button>
+            <button type="button" id="design-alex-willow" class="guide-link" data-demo-target="alex-willow">Open Alex’s submission</button>
+            <button type="button" id="design-alex-roster" class="guide-link" data-demo-target="alex-roster">Open Alex’s review</button>
           </div>
         </section>
       </section>
@@ -197,31 +205,31 @@
         <h2 id="walkthrough-title">Run the Willow Labs review</h2>
         <ol class="guide-steps">
           <li>
-            <h3>Chani flags the November file</h3>
+            <h3>Priya flags the November file</h3>
             <ul class="guide-bullets">
-              <li><button type="button" id="flag-as-chani" class="guide-link" data-demo-target="chani-willow">Open Willow Labs as Chani</button>. Compare the dates and source line.</li>
+              <li><button type="button" id="flag-as-priya" class="guide-link" data-demo-target="priya-willow">Open Willow Labs as Priya</button>. Compare the dates and source line.</li>
               <li>Choose <strong>Flag and escalate</strong>. The reason is “November file for a December check.”</li>
             </ul>
           </li>
           <li>
-            <h3>Paul asks for a correction</h3>
+            <h3>Sam asks for a correction</h3>
             <ul class="guide-bullets">
-              <li><button type="button" id="return-as-paul" class="guide-link" data-demo-target="paul-willow">Open Willow Labs as Paul</button> and choose <strong>Request changes</strong>.</li>
+              <li><button type="button" id="return-as-sam" class="guide-link" data-demo-target="sam-willow">Open Willow Labs as Sam</button> and choose <strong>Request changes</strong>.</li>
               <li>Ask for the December file and set a due date.</li>
             </ul>
           </li>
           <li>
-            <h3>Duncan submits version 2</h3>
+            <h3>Alex submits version 2</h3>
             <ul class="guide-bullets">
-              <li><button type="button" id="upload-as-duncan" class="guide-link" data-demo-target="duncan-willow">Open Willow Labs as Duncan</button> and choose <strong>Upload corrected evidence</strong>.</li>
+              <li><button type="button" id="upload-as-alex" class="guide-link" data-demo-target="alex-willow">Open Willow Labs as Alex</button> and choose <strong>Upload corrected evidence</strong>.</li>
               <li>Select <strong>Use the bundled December evidence</strong> and submit.</li>
             </ul>
           </li>
           <li>
-            <h3>Chani and Paul close the exception</h3>
+            <h3>Priya and Sam close the exception</h3>
             <ul class="guide-bullets">
-              <li><button type="button" id="recheck-as-chani" class="guide-link" data-demo-target="chani-willow">Reopen Chani’s review</button>. Confirm December, then <strong>Approve and send to Paul</strong>.</li>
-              <li><button type="button" id="approve-as-paul" class="guide-link" data-demo-target="paul-willow">Open Paul’s review</button> and <strong>Approve evidence</strong> to clear the risk.</li>
+              <li><button type="button" id="recheck-as-priya" class="guide-link" data-demo-target="priya-willow">Reopen Priya’s review</button>. Confirm December, then <strong>Approve and send to Sam</strong>.</li>
+              <li><button type="button" id="approve-as-sam" class="guide-link" data-demo-target="sam-willow">Open Sam’s review</button> and <strong>Approve evidence</strong> to clear the risk.</li>
               <li>See both files and the decisions under <strong>Previous versions</strong> and <strong>Activity history</strong>.</li>
             </ul>
           </li>
@@ -253,7 +261,7 @@
           </section>
           <section class="panel guide-card">
             <h3>Would the right people sign off?</h3>
-            <ul class="guide-bullets"><li>Standard request takes one approval.</li><li>High-impact request takes two with Leto’s rule on.</li></ul>
+            <ul class="guide-bullets"><li>Standard request takes one approval.</li><li>High-impact request takes two with Dana’s rule on.</li></ul>
           </section>
           <section class="panel guide-card">
             <h3>Would corrections close faster?</h3>
@@ -265,9 +273,9 @@
       <section class="design-section" aria-labelledby="design-next-title">
         <h2 id="design-next-title">What I’d add after a pilot</h2>
         <ul class="guide-bullets">
-          <li><strong>Slack alerts</strong> if Paul misses handoffs.</li>
-          <li><strong>AI first pass</strong> if finding the right lines in long files still slows Chani down.</li>
-          <li><strong>Workflow builder</strong> if Leto needs more routing rules.</li>
+          <li><strong>Slack alerts</strong> if Sam misses handoffs.</li>
+          <li><strong>AI first pass</strong> if finding the right lines in long files still slows Priya down.</li>
+          <li><strong>Workflow builder</strong> if Dana needs more routing rules.</li>
         </ul>
       </section>
     </article>

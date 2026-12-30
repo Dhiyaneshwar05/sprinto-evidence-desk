@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sample renewal tracker | Evidence Desk</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="view tracker">
+    <header>
+      <a class="tracker-back" href="/">Evidence Desk · Start here</a>
+      <h1>December renewal tracker</h1>
+      <p class="muted">Four rows from the team’s monthly spreadsheet. Sample data.</p>
+      <a class="tracker-back" href="/renewal-tracker.xlsx" download>Download Northfield’s full 100-renewal tracker</a>
+    </header>
+    <div class="panel tracker-sheet" role="region" aria-label="Renewal spreadsheet" tabindex="0">
+      <table>
+        <caption>Vendor renewals · December 2026</caption>
+        <thead>
+          <tr>
+            <th scope="col">Vendor</th>
+            <th scope="col">Due</th>
+            <th scope="col">Owner</th>
+            <th scope="col">Status</th>
+            <th scope="col">Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="tracker-current">
+            <th scope="row">Willow Labs</th><td>Dec 4</td><td>Alex</td><td>Received</td><td>Vendor replied. See email attachment.</td>
+          </tr>
+          <tr>
+            <th scope="row">Harbor Medical</th><td>Dec 5</td><td>Alex</td><td>In review</td><td>Confirmation number still pending. Check with Sam?</td>
+          </tr>
+          <tr>
+            <th scope="row">Northstar Systems</th><td>Dec 1</td><td>Alex</td><td>Waiting</td><td>Followed up Tuesday.</td>
+          </tr>
+          <tr>
+            <th scope="row">Orchid Health</th><td>Dec 7</td><td>Alex</td><td>Waiting</td><td>Request sent.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <section class="panel tracker-email" aria-labelledby="email-title">
+      <h2 id="email-title">What Priya finds in email</h2>
+      <p>Willow Labs writes, “Here’s the latest renewal confirmation.” Priya opens the attachment and finds this line:</p>
+      <pre>Coverage: 01 Nov 2026 to 30 Nov 2026</pre>
+      <p>The sheet says <strong>Received</strong>. Priya still has to spot that the file covers November, ask for December’s file, and update the sheet.</p>
+    </section>
+  </main>
+</body>
+</html>

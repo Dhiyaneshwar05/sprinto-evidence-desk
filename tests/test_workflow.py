@@ -152,6 +152,20 @@ class EvidenceDeskAcceptanceTests(unittest.TestCase):
             error.read()
         self.assertIn(status, codes or range(400, 500))
 
+    def test_only_check_owner_can_manage_checks(self):
+        owner_workspace = self.owner.workspace()
+        self.assertTrue(owner_workspace["actor"]["canManageChecks"])
+        check_id = self.create_check()
+        request_form = {"subject": "New renewal", "dueDate": (date.today() + DAY).isoformat(), "impact": "standard"}
+        for session in (self.alex, self.priya, self.sam):
+            with self.subTest(actor=session.workspace()["actor"]["id"]):
+                workspace = session.workspace()
+                self.assertFalse(workspace["actor"]["canManageChecks"])
+                self.assertEqual(workspace["checks"], [])
+                self.assert_client_error(session.json, "/api/checks", "POST", self.check_form(), codes={403})
+                self.assert_client_error(session.json, f"/api/checks/{check_id}", "PUT", self.check_form(), codes={403})
+                self.assert_client_error(session.json, f"/api/checks/{check_id}/requests", "POST", request_form, codes={403})
+
     def test_one_identity_submits_and_reviews_with_scoped_access(self):
         owned_by_alex = self.issue(self.create_check(), "Mint Paper renewal")
         reviewed_by_alex = self.issue(

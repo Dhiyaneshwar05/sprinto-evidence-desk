@@ -5,6 +5,7 @@ const persona = document.querySelector('#persona');
 const dialog = document.querySelector('#dialog');
 const locationLabel = document.querySelector('#location');
 const guideReturn = document.querySelector('#guide-return');
+const checksNav = document.querySelector('[data-view="checks"]');
 const toast = document.querySelector('#toast');
 
 const state = {
@@ -20,11 +21,11 @@ const state = {
 
 const screenNames = {guide: 'Start here', work: 'My work', checks: 'Checks', followups: 'Follow-ups'};
 const guideTargets = {
-  'chani-willow': {userId: 'priya', requestId: 'willow-renewal'},
-  'paul-willow': {userId: 'sam', requestId: 'willow-renewal', waiting: 'Willow Labs will appear here once Chani flags it.'},
-  'duncan-willow': {userId: 'alex', requestId: 'willow-renewal', workTab: 'submissions'},
-  'duncan-roster': {userId: 'alex', requestId: 'platform-roster'},
-  'leto-checks': {userId: 'dana', screen: 'checks'},
+  'priya-willow': {userId: 'priya', requestId: 'willow-renewal'},
+  'sam-willow': {userId: 'sam', requestId: 'willow-renewal', waiting: 'Willow Labs will appear here once Priya flags it.'},
+  'alex-willow': {userId: 'alex', requestId: 'willow-renewal', workTab: 'submissions'},
+  'alex-roster': {userId: 'alex', requestId: 'platform-roster'},
+  'dana-checks': {userId: 'dana', screen: 'checks'},
 };
 const statusLabels = {
   awaiting_submission: ['Awaiting evidence', 'neutral'],
@@ -142,15 +143,22 @@ function empty(title, description) {
 
 function renderPersona() {
   const {actor, users} = state.workspace;
-  persona.replaceChildren(...users.map(user => el('option', {value: user.id}, user.name)));
+  persona.replaceChildren(...users.map(user => el('option', {value: user.id}, `${user.name} · ${user.title}`)));
   persona.value = actor.id;
   const initials = actor.name.split(' ').map(part => part.at(0)).slice(0, 2).join('');
   document.querySelector('#persona-avatar').textContent = initials;
+  document.querySelector('#persona-name').textContent = actor.name;
+  document.querySelector('#persona-role').textContent = actor.title;
   persona.disabled = state.busy;
 }
 
 function render() {
   if (!state.workspace) return;
+  checksNav.hidden = !state.workspace.actor.canManageChecks;
+  if (state.screen === 'checks' && checksNav.hidden) {
+    state.screen = 'work';
+    state.selectedId = null;
+  }
   locationLabel.textContent = screenNames[state.screen];
   guideReturn.hidden = !state.guideSource;
   for (const navigationButton of document.querySelectorAll('[data-view]')) {
@@ -180,7 +188,7 @@ function showDesignChoice(group) {
 }
 
 function selectScreen(screen) {
-  if (state.busy || screen === state.screen) return;
+  if (state.busy || screen === state.screen || (screen === 'checks' && checksNav.hidden)) return;
   state.selectedId = null;
   if (screen === 'guide') state.guideSource = null;
   state.screen = screen;
@@ -748,6 +756,17 @@ function issueForm(check) {
     }));
 }
 
+function demoGuide() {
+  if (state.busy) return;
+  showDialog('Demo guide', 'Use the identity switcher to follow work as it moves between people.',
+    el('div', {},
+      el('ol', {},
+        el('li', {}, el('strong', {}, 'Mixed role. '), 'Start as Alex. Open My reviews to decide someone else’s evidence or My submissions to upload evidence you owe.'),
+        el('li', {}, el('strong', {}, 'Exception review. '), 'Switch to Priya and flag evidence that misses a requirement. Switch to Sam to review the risk or request a correction.'),
+        el('li', {}, el('strong', {}, 'Configure a check. '), 'Switch to Dana. Open Checks to edit the review route or issue another request.')),
+      el('div', {class: 'dialog-actions'}, button('Done', () => dialog.close(), 'button-primary'))));
+}
+
 async function start() {
   try {
     await refresh();
@@ -761,6 +780,7 @@ async function start() {
 for (const navigationButton of document.querySelectorAll('[data-view]')) {
   navigationButton.addEventListener('click', () => selectScreen(navigationButton.dataset.view));
 }
+document.querySelector('#guide-button').addEventListener('click', demoGuide);
 view.addEventListener('click', event => {
   const target = event.target.closest('[data-demo-target]');
   if (target) openGuideTarget(target);

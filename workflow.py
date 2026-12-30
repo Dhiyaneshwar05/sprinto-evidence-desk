@@ -4,14 +4,15 @@ import binascii
 from contextlib import contextmanager
 from datetime import date, datetime, timezone
 from pathlib import PurePath
+import re
 import sqlite3
 import uuid
 
 USERS = {
-    "alex": {"id": "alex", "name": "Duncan", "title": "Operations specialist"},
-    "dana": {"id": "dana", "name": "Leto", "title": "Operations lead"},
-    "priya": {"id": "priya", "name": "Chani", "title": "Vendor operations"},
-    "sam": {"id": "sam", "name": "Paul", "title": "Risk reviewer"},
+    "alex": {"id": "alex", "name": "Alex Chen", "title": "Submitter & reviewer", "canManageChecks": False},
+    "dana": {"id": "dana", "name": "Dana Brooks", "title": "Check owner", "canManageChecks": True},
+    "priya": {"id": "priya", "name": "Priya Shah", "title": "Primary reviewer", "canManageChecks": False},
+    "sam": {"id": "sam", "name": "Sam Rivera", "title": "Second reviewer", "canManageChecks": False},
 }
 ROUTING = {"none", "flagged", "high_impact", "always"}
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024
@@ -224,6 +225,33 @@ def event(db, request_id, kind, actor_id, message, created_at):
     )
 
 
+def event_display_message(item, request):
+    # Refresh app-generated assignee names while preserving reviewer notes.
+    message = item["message"]
+    kind = item["kind"]
+    if kind == "issued":
+        return f"Issued evidence request to {USERS[request['submitter_id']]['name']}."
+    if kind in {"submitted", "resubmitted"}:
+        reviewer = USERS[request["primary_reviewer_id"]]["name"]
+        return re.sub(
+            r"^((?:Submitted|Resubmitted) evidence v\d+\. Primary review assigned to ).+\.$",
+            lambda match: f"{match[1]}{reviewer}.", message,
+        )
+    if kind in {"flag", "changes_requested"}:
+        submitter = USERS[request["submitter_id"]]["name"]
+        message = re.sub(
+            r"^((?:Returned|Flagged) evidence v\d+\. Correction assigned to ).+?(, due )",
+            lambda match: f"{match[1]}{submitter}{match[2]}", message,
+        )
+    if kind in {"flag", "routed"} and request["exception_reviewer_id"]:
+        reviewer = USERS[request["exception_reviewer_id"]]["name"]
+        message = re.sub(
+            r"^(Routed evidence v\d+ to ).+?( because )",
+            lambda match: f"{match[1]}{reviewer}{match[2]}", message,
+        )
+    return message
+
+
 def issue_request(db, check, request_id, subject, due_date, impact, created_at):
     db.execute(
         """
@@ -426,7 +454,7 @@ def request_view(db, request, actor, today):
         "history": [
             {
                 "id": str(item["id"]), "kind": item["kind"], "actorId": item["actor_id"],
-                "message": item["message"], "createdAt": item["created_at"],
+                "message": event_display_message(item, request), "createdAt": item["created_at"],
             }
             for item in events
         ],
@@ -464,9 +492,11 @@ class EvidenceDesk:
 
     def workspace(self, actor):
         with self.connect() as db:
-            checks = db.execute(
-                "SELECT * FROM checks WHERE owner_id = ? ORDER BY created_at DESC, name", (actor,)
-            )
+            checks = []
+            if USERS[actor]["canManageChecks"]:
+                checks = db.execute(
+                    "SELECT * FROM checks WHERE owner_id = ? ORDER BY created_at DESC, name", (actor,)
+                ).fetchall()
             requests = db.execute(
                 """
                 SELECT * FROM requests
@@ -486,6 +516,7 @@ class EvidenceDesk:
             }
 
     def save_check(self, actor, body, check_id=None):
+        self.require_check_owner(actor)
         fields = check_fields(body)
         with self.connect(write=True) as db:
             if check_id is None:
@@ -511,6 +542,11 @@ class EvidenceDesk:
         return {"id": check_id}
 
     @staticmethod
+    def require_check_owner(actor):
+        if not USERS[actor]["canManageChecks"]:
+            raise WorkflowError("Only check owners can manage checks.", 403)
+
+    @staticmethod
     def owned_check(db, actor, check_id):
         check = db.execute(
             "SELECT * FROM checks WHERE id = ? AND owner_id = ?", (check_id, actor)
@@ -520,6 +556,7 @@ class EvidenceDesk:
         return check
 
     def create_request(self, actor, check_id, body):
+        self.require_check_owner(actor)
         subject = clean_text(body, "subject", 160, required=True)
         due_date = clean_date(body, "dueDate")
         impact = clean_text(body, "impact", 16, required=True)
