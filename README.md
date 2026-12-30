@@ -41,5 +41,8 @@ flowchart LR
 
 ## Further reading
 
-- [Design write-up and AI workflow](docs/design-write-up.md)
+- [Key decisions](docs/key-decisions.md)
+- [Trade-offs and what I’d build next](docs/trade-offs.md)
+- [Assumptions](docs/assumptions.md)
+- [AI workflow](docs/ai-workflow.md)
 - [Demo walkthrough and verification checks](docs/walkthrough-and-checks.md)
